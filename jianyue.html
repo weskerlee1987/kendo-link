@@ -578,7 +578,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#07070a;
 </style>
 
 <style>
-#bootTip{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;
+#bootTip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;
   background:rgba(12,10,8,.82);color:#e8dfc8;border:1px solid rgba(200,170,110,.35);
   padding:7px 16px;border-radius:20px;font:13px/1.5 system-ui,-apple-system,sans-serif;
   letter-spacing:.04em;pointer-events:none;transition:opacity .6s}
@@ -7063,9 +7063,13 @@ function init(){
   (function bootWatch(){
     const t0 = Date.now();
     const tip = document.getElementById('bootTip');
-    const ready = ()=>{ try{ return (typeof RIG_READY==='undefined'||RIG_READY) &&
-                                     (typeof WPN_READY==='undefined'||WPN_READY) &&
-                                     (typeof CY_READY==='undefined'||CY_READY); }catch(e){ return true; } };
+    const ready = ()=>{ try{
+      const core = (typeof RIG_READY==='undefined'||RIG_READY) &&
+                   (typeof WPN_READY==='undefined'||WPN_READY) &&
+                   (typeof CY_READY==='undefined'||CY_READY);
+      const ports = (typeof ART==='undefined') || Object.keys(ART).every(k=>PORT[k] && PORT[k].ready);
+      return core && ports;
+    }catch(e){ return true; } };
     const tick = ()=>{ if(!tip) return;
       if(ready() || Date.now()-t0 > 20000){ tip.classList.add('off'); setTimeout(()=>tip.remove(), 800); return; }
       setTimeout(tick, 400); };
