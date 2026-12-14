@@ -7100,6 +7100,7 @@ function init(){
       return core && ports;
     }catch(e){ return true; } };
     const tick = ()=>{ if(!tip) return;
+      try{ const a=window.__assetStat||{total:0,done:0}; tip.textContent='正在载入素材 '+a.done+'/'+a.total; }catch(e){}
       if(ready() || Date.now()-t0 > 20000){ tip.classList.add('off'); setTimeout(()=>tip.remove(), 800); return; }
       setTimeout(tick, 400); };
     tick();
@@ -7175,6 +7176,79 @@ function gameOver(){
     try{ audioCtx(); }catch(e){}
     try{ bootHeavy(); }catch(e){}
     gate.classList.add('off'); setTimeout(function(){ if(gate.parentNode) gate.remove(); },650);
+  };
+})();
+</script>
+
+<script>
+(function(){
+  var gate=document.getElementById('gate'), bar=gate.querySelector('.g-bar i'),
+      num=gate.querySelector('.g-n'), btn=document.getElementById('gateBtn'), opened=false;
+  function upd(){
+    var pr=[0,0];
+    try{ var ks=Object.keys(ART); pr=[ks.filter(function(k){return PORT[k]&&PORT[k].ready;}).length, ks.length]; }catch(e){ pr=[1,1]; }
+    var p=pr[1]? pr[0]/pr[1] : 1;
+    bar.style.width=(p*100).toFixed(0)+'%';
+    num.textContent = window.__initDone ? (p>=1 ? '准备就绪' : '正在准备 '+pr[0]+'/'+pr[1]) : '初始化…';
+    if(!opened && window.__initDone && p>=1){
+      opened=true; num.textContent='准备就绪'; btn.classList.add('on');
+    }
+  }
+  setInterval(upd,250); upd();
+  btn.onclick=function(){
+    try{ audioCtx(); }catch(e){}
+    try{ bootHeavy(); }catch(e){}
+    gate.classList.add('off'); setTimeout(function(){ if(gate.parentNode) gate.remove(); },650);
+  };
+})();
+</script>
+
+<div id="bootMask"><div class="bm-box"><div class="bm-t">整 备 中</div>
+<div class="bm-bar"><i></i></div><div class="bm-n">0%</div></div></div>
+<style>
+#bootMask{position:fixed;inset:0;z-index:99999;background:rgba(6,5,9,.82);display:none;
+ align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+#bootMask.on{display:flex}
+#bootMask .bm-box{text-align:center;color:#d8cba8;font:13px/1.7 system-ui,sans-serif}
+#bootMask .bm-t{font-size:20px;letter-spacing:.4em;text-indent:.4em;color:#e6d7b0;margin-bottom:14px}
+#bootMask .bm-bar{width:200px;height:3px;background:rgba(216,203,168,.18);border-radius:2px;overflow:hidden;margin:0 auto}
+#bootMask .bm-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a2f2f,#d8cba8);transition:width .25s}
+#bootMask .bm-n{margin-top:10px;opacity:.75}
+</style>
+<script>
+(function(){
+  function battleReady(){
+    try{
+      if(typeof RIG_READY!=='undefined' && !RIG_READY) return false;
+      if(typeof WPN_READY!=='undefined' && !WPN_READY) return false;
+      if(typeof CY_READY!=='undefined' && !CY_READY) return false;
+      if(typeof CY2_READY!=='undefined' && !CY2_READY) return false;
+      if(typeof BGIMG!=='undefined' && !BGIMG[0]) return false;
+      if(typeof GIMG!=='undefined' && !GIMG[0]) return false;
+      return true;
+    }catch(e){ return true; }
+  }
+  var btn=document.getElementById('btnEnter'); if(!btn) return;
+  var old=btn.onclick;
+  var mask=document.getElementById('bootMask');
+  var bar=mask.querySelector('.bm-bar i'), num=mask.querySelector('.bm-n');
+  function upd(){
+    var s=window.__assetStat||{total:0,done:0};
+    var p=s.total? s.done/s.total : 0;
+    bar.style.width=(p*100).toFixed(0)+'%';
+    num.textContent=(s.done||0)+' / '+(s.total||0);
+  }
+  btn.onclick=function(){
+    if(battleReady()){ if(old) old(); return; }
+    try{ bootHeavy(); }catch(e){}
+    mask.classList.add('on'); upd();
+    var t=setInterval(function(){
+      upd();
+      if(battleReady()){
+        clearInterval(t);
+        setTimeout(function(){ mask.classList.remove('on'); if(old) old(); }, 120);
+      }
+    }, 250);
   };
 })();
 </script>
