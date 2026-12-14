@@ -7161,17 +7161,31 @@ function gameOver(){
 (function(){
   var gate=document.getElementById('gate'), bar=gate.querySelector('.g-bar i'),
       num=gate.querySelector('.g-n'), btn=document.getElementById('gateBtn'), opened=false;
+  function phase(){
+    try{
+      if(typeof RIG_READY!=='undefined' && !RIG_READY) return '载入角色';
+      if(typeof WPN_READY!=='undefined' && !WPN_READY) return '载入角色';
+      if(typeof CY_READY!=='undefined' && !CY_READY) return '载入角色';
+      if(typeof CY2_READY!=='undefined' && !CY2_READY) return '载入角色';
+      if(typeof BGIMG!=='undefined' && !BGIMG[0]) return '载入第一关';
+      if(typeof GIMG!=='undefined' && !GIMG[0]) return '载入第一关';
+      return '载入其余素材';
+    }catch(e){ return '载入素材'; }
+  }
   function upd(){
-    var pr=[0,0];
-    try{ var ks=Object.keys(ART); pr=[ks.filter(function(k){return PORT[k]&&PORT[k].ready;}).length, ks.length]; }catch(e){ pr=[1,1]; }
-    var p=pr[1]? pr[0]/pr[1] : 1;
+    var a=window.__assetStat||{total:0,done:0};
+    var p=a.total? a.done/a.total : 0;
+    var bgmOk=true;
+    try{ if(typeof BGM_BUF!=='undefined' && !BGM_BUF['menu']) bgmOk=false; }catch(e){ bgmOk=true; }
     bar.style.width=(p*100).toFixed(0)+'%';
-    num.textContent = window.__initDone ? (p>=1 ? '准备就绪' : '正在准备 '+pr[0]+'/'+pr[1]) : '初始化…';
-    if(!opened && window.__initDone && p>=1){
-      opened=true; num.textContent='准备就绪'; btn.classList.add('on');
+    var all = window.__initDone && a.total>0 && a.done>=a.total && bgmOk;
+    num.textContent = all ? '素材齐备' : (phase()+' '+(a.done||0)+'/'+(a.total||0)+(bgmOk?'':' · 音乐'));
+    if(!opened && all){
+      opened=true; num.textContent='素材齐备 · 轻触开始'; btn.classList.add('on');
     }
   }
   setInterval(upd,250); upd();
+  setTimeout(function(){ try{ bootHeavy(); }catch(e){} }, 30);
   btn.onclick=function(){
     try{ audioCtx(); }catch(e){}
     try{ bootHeavy(); }catch(e){}
@@ -7184,17 +7198,31 @@ function gameOver(){
 (function(){
   var gate=document.getElementById('gate'), bar=gate.querySelector('.g-bar i'),
       num=gate.querySelector('.g-n'), btn=document.getElementById('gateBtn'), opened=false;
+  function phase(){
+    try{
+      if(typeof RIG_READY!=='undefined' && !RIG_READY) return '载入角色';
+      if(typeof WPN_READY!=='undefined' && !WPN_READY) return '载入角色';
+      if(typeof CY_READY!=='undefined' && !CY_READY) return '载入角色';
+      if(typeof CY2_READY!=='undefined' && !CY2_READY) return '载入角色';
+      if(typeof BGIMG!=='undefined' && !BGIMG[0]) return '载入第一关';
+      if(typeof GIMG!=='undefined' && !GIMG[0]) return '载入第一关';
+      return '载入其余素材';
+    }catch(e){ return '载入素材'; }
+  }
   function upd(){
-    var pr=[0,0];
-    try{ var ks=Object.keys(ART); pr=[ks.filter(function(k){return PORT[k]&&PORT[k].ready;}).length, ks.length]; }catch(e){ pr=[1,1]; }
-    var p=pr[1]? pr[0]/pr[1] : 1;
+    var a=window.__assetStat||{total:0,done:0};
+    var p=a.total? a.done/a.total : 0;
+    var bgmOk=true;
+    try{ if(typeof BGM_BUF!=='undefined' && !BGM_BUF['menu']) bgmOk=false; }catch(e){ bgmOk=true; }
     bar.style.width=(p*100).toFixed(0)+'%';
-    num.textContent = window.__initDone ? (p>=1 ? '准备就绪' : '正在准备 '+pr[0]+'/'+pr[1]) : '初始化…';
-    if(!opened && window.__initDone && p>=1){
-      opened=true; num.textContent='准备就绪'; btn.classList.add('on');
+    var all = window.__initDone && a.total>0 && a.done>=a.total && bgmOk;
+    num.textContent = all ? '素材齐备' : (phase()+' '+(a.done||0)+'/'+(a.total||0)+(bgmOk?'':' · 音乐'));
+    if(!opened && all){
+      opened=true; num.textContent='素材齐备 · 轻触开始'; btn.classList.add('on');
     }
   }
   setInterval(upd,250); upd();
+  setTimeout(function(){ try{ bootHeavy(); }catch(e){} }, 30);
   btn.onclick=function(){
     try{ audioCtx(); }catch(e){}
     try{ bootHeavy(); }catch(e){}
